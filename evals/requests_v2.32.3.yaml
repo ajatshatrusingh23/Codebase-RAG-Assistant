@@ -1,0 +1,377 @@
+# Retrieval eval: hand-labelled questions about psf/requests at tag v2.32.3.
+#
+# Each question lists where the answer lives: a function, method or class (`symbol`, resolved
+# to its line range from the Python syntax tree at eval time, independent of the chunker),
+# an explicit line range (`lines`), or a whole file (`path` only). A retrieved chunk is
+# relevant when it is in the same file and its lines overlap an expected range.
+#
+# category: "identifier" questions name a code identifier (function, class, env var);
+#           "concept" questions describe the behaviour in plain English.
+name: requests-v2.32.3
+repo: https://github.com/psf/requests
+ref: v2.32.3
+questions:
+  # --- sessions.py ---------------------------------------------------------------------
+  - id: strip-auth-on-redirect
+    category: concept
+    question: When requests follows a redirect to a different host, how does it decide whether to remove the Authorization header?
+    expected:
+      - {path: src/requests/sessions.py, symbol: SessionRedirectMixin.should_strip_auth}
+      - {path: src/requests/sessions.py, symbol: SessionRedirectMixin.rebuild_auth}
+  - id: redirect-limit
+    category: concept
+    question: Where is the maximum number of redirects enforced, and what happens when a response redirects too many times?
+    expected:
+      - {path: src/requests/sessions.py, symbol: SessionRedirectMixin.resolve_redirects}
+  - id: see-other-method
+    category: concept
+    question: After a 303 See Other response, which HTTP method does the follow-up request use, and where is that decided?
+    expected:
+      - {path: src/requests/sessions.py, symbol: SessionRedirectMixin.rebuild_method}
+  - id: redirect-location-encoding
+    category: concept
+    question: How is the Location header of a redirect decoded when the server sends non-ASCII bytes in it?
+    expected:
+      - {path: src/requests/sessions.py, symbol: SessionRedirectMixin.get_redirect_target}
+  - id: proxy-auth-after-redirect
+    category: concept
+    question: How are proxy settings and proxy credentials recomputed when a request is redirected?
+    expected:
+      - {path: src/requests/sessions.py, symbol: SessionRedirectMixin.rebuild_proxies}
+  - id: env-ca-bundle
+    category: identifier
+    question: How does a session pick up proxies and a CA bundle from environment variables such as REQUESTS_CA_BUNDLE?
+    expected:
+      - {path: src/requests/sessions.py, symbol: Session.merge_environment_settings}
+  - id: mount-adapter
+    category: identifier
+    question: How does Session.mount register a transport adapter, and how does get_adapter choose one for a URL?
+    expected:
+      - {path: src/requests/sessions.py, symbol: Session.mount}
+      - {path: src/requests/sessions.py, symbol: Session.get_adapter}
+  - id: merge-setting
+    category: concept
+    question: How are per-request options combined with the session's defaults, and how can a single request remove a header that the session sets?
+    expected:
+      - {path: src/requests/sessions.py, symbol: merge_setting}
+  - id: merge-hooks
+    category: concept
+    question: When both the session and an individual request define event hooks, which ones run?
+    expected:
+      - {path: src/requests/sessions.py, symbol: merge_hooks}
+  - id: prepare-request-session
+    category: concept
+    question: How does a session turn a Request into a PreparedRequest, merging in its own cookies, headers and auth?
+    expected:
+      - {path: src/requests/sessions.py, symbol: Session.prepare_request}
+  - id: redirect-history
+    category: concept
+    question: Where is the list of intermediate redirect responses collected and attached to the final response?
+    expected:
+      - {path: src/requests/sessions.py, symbol: Session.send}
+  - id: session-close
+    category: identifier
+    question: What does Session.close clean up?
+    expected:
+      - {path: src/requests/sessions.py, symbol: Session.close}
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.close}
+
+  # --- adapters.py ---------------------------------------------------------------------
+  - id: pool-config
+    category: concept
+    question: How are the connection pool size and the maximum number of retries configured for the HTTP transport?
+    expected:
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.__init__}
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.init_poolmanager}
+  - id: cert-verify
+    category: concept
+    question: How does the transport configure TLS certificate verification and client certificates for a connection?
+    expected:
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.cert_verify}
+  - id: build-response
+    category: concept
+    question: How is the raw response from urllib3 turned into a requests Response object?
+    expected:
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.build_response}
+  - id: timeouts
+    category: concept
+    question: How are separate connect and read timeouts passed down to urllib3 when a request is sent?
+    expected:
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.send}
+  - id: exception-mapping
+    category: concept
+    question: Which requests exceptions are raised when urllib3 reports a connection failure, a proxy problem, an SSL error or a read timeout?
+    expected:
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.send}
+  - id: proxy-manager
+    category: concept
+    question: How does the adapter create and reuse a connection manager for each proxy, including SOCKS proxies?
+    expected:
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.proxy_manager_for}
+  - id: request-url-proxy
+    category: concept
+    question: When sending through an HTTP proxy, when does requests put the full URL in the request line instead of only the path?
+    expected:
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.request_url}
+  - id: proxy-headers
+    category: identifier
+    question: How does proxy_headers build the Proxy-Authorization header?
+    expected:
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.proxy_headers}
+  - id: tls-pool-key
+    category: concept
+    question: How does the adapter pick a connection pool when the TLS verification or client certificate settings differ between requests?
+    expected:
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.get_connection_with_tls_context}
+      - {path: src/requests/adapters.py, symbol: HTTPAdapter.build_connection_pool_key_attributes}
+      - {path: src/requests/adapters.py, symbol: _urllib3_request_context}
+
+  # --- models.py -----------------------------------------------------------------------
+  - id: raise-for-status
+    category: identifier
+    question: What does raise_for_status do for 4xx and 5xx responses?
+    expected:
+      - {path: src/requests/models.py, symbol: Response.raise_for_status}
+  - id: iter-content
+    category: identifier
+    question: How does iter_content stream the response body in chunks, and what happens if the content was already read?
+    expected:
+      - {path: src/requests/models.py, symbol: Response.iter_content}
+  - id: iter-lines
+    category: identifier
+    question: How does iter_lines split a streamed response into lines?
+    expected:
+      - {path: src/requests/models.py, symbol: Response.iter_lines}
+  - id: response-json
+    category: concept
+    question: How does a response parse its body as JSON, and which error is raised when the body is not valid JSON?
+    expected:
+      - {path: src/requests/models.py, symbol: Response.json}
+  - id: text-encoding
+    category: concept
+    question: When a response does not declare a charset, how is the encoding of its text chosen?
+    expected:
+      - {path: src/requests/models.py, symbol: Response.text}
+      - {path: src/requests/models.py, symbol: Response.apparent_encoding}
+  - id: multipart-files
+    category: concept
+    question: Where are uploaded files encoded into a multipart/form-data request body?
+    expected:
+      - {path: src/requests/models.py, symbol: RequestEncodingMixin._encode_files}
+  - id: encode-params
+    category: concept
+    question: How are query parameters given as a dict or a list of tuples encoded and added to the URL?
+    expected:
+      - {path: src/requests/models.py, symbol: RequestEncodingMixin._encode_params}
+      - {path: src/requests/models.py, symbol: PreparedRequest.prepare_url}
+  - id: idna-host
+    category: concept
+    question: How are internationalized domain names with non-ASCII characters handled when a URL is prepared?
+    expected:
+      - {path: src/requests/models.py, symbol: PreparedRequest._get_idna_encoded_host}
+      - {path: src/requests/models.py, symbol: PreparedRequest.prepare_url}
+  - id: missing-scheme
+    category: concept
+    question: Where does requests reject a URL that has no scheme such as http://, and what exception does it raise?
+    expected:
+      - {path: src/requests/models.py, symbol: PreparedRequest.prepare_url}
+  - id: content-length
+    category: concept
+    question: How is the Content-Length header computed for a request body?
+    expected:
+      - {path: src/requests/models.py, symbol: PreparedRequest.prepare_content_length}
+      - {path: src/requests/utils.py, symbol: super_len}
+  - id: json-body
+    category: concept
+    question: When a request is given a json= argument, how is the body serialized and which Content-Type is set?
+    expected:
+      - {path: src/requests/models.py, symbol: PreparedRequest.prepare_body}
+  - id: chunked-upload
+    category: concept
+    question: When is a request body sent with chunked transfer encoding instead of a Content-Length?
+    expected:
+      - {path: src/requests/models.py, symbol: PreparedRequest.prepare_body}
+  - id: link-header
+    category: concept
+    question: How are the URLs in a response's Link header parsed and exposed to the user?
+    expected:
+      - {path: src/requests/models.py, symbol: Response.links}
+      - {path: src/requests/utils.py, symbol: parse_header_links}
+  - id: permanent-redirect
+    category: identifier
+    question: Which status codes make is_permanent_redirect true?
+    expected:
+      - {path: src/requests/models.py, symbol: Response.is_permanent_redirect}
+  - id: response-truthiness
+    category: concept
+    question: When does a response object evaluate as false in an if statement?
+    expected:
+      - {path: src/requests/models.py, symbol: Response.__bool__}
+      - {path: src/requests/models.py, symbol: Response.ok}
+
+  # --- auth.py -------------------------------------------------------------------------
+  - id: basic-auth-header
+    category: concept
+    question: How is the Basic authentication header value built from a username and password?
+    expected:
+      - {path: src/requests/auth.py, symbol: _basic_auth_str}
+      - {path: src/requests/auth.py, symbol: HTTPBasicAuth.__call__}
+  - id: digest-header
+    category: concept
+    question: How is the HTTP Digest authentication header computed, including the qop value and the nonce count?
+    expected:
+      - {path: src/requests/auth.py, symbol: HTTPDigestAuth.build_digest_header}
+  - id: digest-401
+    category: concept
+    question: What happens when a server answers 401 with a Digest challenge, and how is the request retried?
+    expected:
+      - {path: src/requests/auth.py, symbol: HTTPDigestAuth.handle_401}
+  - id: digest-thread-state
+    category: concept
+    question: How does digest authentication keep its nonce state separate for each thread?
+    expected:
+      - {path: src/requests/auth.py, symbol: HTTPDigestAuth.init_per_thread_state}
+
+  # --- cookies.py ----------------------------------------------------------------------
+  - id: cookie-header
+    category: concept
+    question: How does requests produce the Cookie header for an outgoing request from a cookie jar?
+    expected:
+      - {path: src/requests/cookies.py, symbol: get_cookie_header}
+  - id: extract-cookies
+    category: concept
+    question: Where are the Set-Cookie headers of a response stored into a cookie jar?
+    expected:
+      - {path: src/requests/cookies.py, symbol: extract_cookies_to_jar}
+  - id: cookies-from-dict
+    category: concept
+    question: Which helper turns a plain dictionary of cookies into a cookie jar?
+    expected:
+      - {path: src/requests/cookies.py, symbol: cookiejar_from_dict}
+  - id: cookie-conflict
+    category: concept
+    question: What happens when looking up a cookie by name matches several cookies from different domains or paths?
+    expected:
+      - {path: src/requests/cookies.py, symbol: RequestsCookieJar._find_no_duplicates}
+      - {path: src/requests/cookies.py, symbol: CookieConflictError}
+  - id: morsel
+    category: identifier
+    question: How is a Morsel from http.cookies converted into a cookie object?
+    expected:
+      - {path: src/requests/cookies.py, symbol: morsel_to_cookie}
+
+  # --- utils.py ------------------------------------------------------------------------
+  - id: netrc
+    category: concept
+    question: Where does requests read login credentials from the user's .netrc file?
+    expected:
+      - {path: src/requests/utils.py, symbol: get_netrc_auth}
+  - id: no-proxy
+    category: identifier
+    question: How does requests decide that a host should bypass the proxy because of the no_proxy environment variable?
+    expected:
+      - {path: src/requests/utils.py, symbol: should_bypass_proxies}
+  - id: cidr-match
+    category: concept
+    question: How does it check whether an IP address falls inside a CIDR network range?
+    expected:
+      - {path: src/requests/utils.py, symbol: address_in_network}
+      - {path: src/requests/utils.py, symbol: is_valid_cidr}
+      - {path: src/requests/utils.py, symbol: dotted_netmask}
+  - id: select-proxy
+    category: concept
+    question: How is the right proxy chosen for a URL when proxies are configured per scheme and per host?
+    expected:
+      - {path: src/requests/utils.py, symbol: select_proxy}
+  - id: user-agent
+    category: concept
+    question: Where is the default User-Agent string built?
+    expected:
+      - {path: src/requests/utils.py, symbol: default_user_agent}
+      - {path: src/requests/utils.py, symbol: default_headers}
+  - id: json-utf-detection
+    category: concept
+    question: How does requests tell whether a JSON body is UTF-8, UTF-16 or UTF-32 when no charset is given?
+    expected:
+      - {path: src/requests/utils.py, symbol: guess_json_utf}
+  - id: header-injection
+    category: concept
+    question: How are header names and values validated to prevent header injection with newline characters?
+    expected:
+      - {path: src/requests/utils.py, symbol: check_header_validity}
+      - {path: src/requests/utils.py, symbol: _validate_header_part}
+  - id: rewind-body
+    category: concept
+    question: How is a file-like request body rewound before it is sent again after a redirect?
+    expected:
+      - {path: src/requests/utils.py, symbol: rewind_body}
+  - id: requote-uri
+    category: concept
+    question: How is a URL re-quoted so that it is safe without double-encoding characters that are already escaped?
+    expected:
+      - {path: src/requests/utils.py, symbol: requote_uri}
+      - {path: src/requests/utils.py, symbol: unquote_unreserved}
+  - id: default-text-charset
+    category: concept
+    question: What encoding is assumed for a text response whose Content-Type header has no charset?
+    expected:
+      - {path: src/requests/utils.py, symbol: get_encoding_from_headers}
+  - id: auth-from-url
+    category: concept
+    question: How are a username and password embedded in a URL like https://user:pass@host extracted?
+    expected:
+      - {path: src/requests/utils.py, symbol: get_auth_from_url}
+  - id: super-len
+    category: identifier
+    question: How does super_len work out the length of a file object, a string or a stream?
+    expected:
+      - {path: src/requests/utils.py, symbol: super_len}
+  - id: stream-decoding
+    category: concept
+    question: How are the bytes of a streamed response decoded into text incrementally?
+    expected:
+      - {path: src/requests/utils.py, symbol: stream_decode_response_unicode}
+      - {path: src/requests/models.py, symbol: Response.iter_content}
+
+  # --- other modules -------------------------------------------------------------------
+  - id: hook-dispatch
+    category: concept
+    question: How are response hooks called, and can a hook replace the response?
+    expected:
+      - {path: src/requests/hooks.py, symbol: dispatch_hook}
+  - id: case-insensitive-headers
+    category: concept
+    question: What data structure makes header lookups case-insensitive while keeping the original capitalisation?
+    expected:
+      - {path: src/requests/structures.py, symbol: CaseInsensitiveDict}
+  - id: status-code-names
+    category: concept
+    question: How are friendly names like codes.ok or codes.not_found mapped to numeric HTTP status codes?
+    expected:
+      - {path: src/requests/status_codes.py}
+  - id: dependency-version-warning
+    category: concept
+    question: Where does requests warn at import time that the installed urllib3 or chardet version is not supported?
+    expected:
+      - {path: src/requests/__init__.py, symbol: check_compatibility}
+  - id: bug-report-info
+    category: concept
+    question: What system information is printed for bug reports by the help module?
+    expected:
+      - {path: src/requests/help.py, symbol: info}
+  - id: top-level-get
+    category: concept
+    question: Does calling requests.get create a new session for every call?
+    expected:
+      - {path: src/requests/api.py, symbol: request}
+  - id: ca-bundle-default
+    category: concept
+    question: Where does the default bundle of trusted CA certificates come from?
+    expected:
+      - {path: src/requests/certs.py}
+      - {path: src/requests/utils.py, lines: [63, 63]}
+  - id: native-string
+    category: concept
+    question: Which helper converts a header value or URL into the native str type?
+    expected:
+      - {path: src/requests/_internal_utils.py, symbol: to_native_string}

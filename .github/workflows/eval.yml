@@ -1,0 +1,38 @@
+# Reproduce the retrieval numbers in the README: indexes psf/requests at v2.32.3 with the local
+# embedding model, runs the labelled questions and uploads the report. Run it from the Actions tab.
+name: Retrieval eval
+
+on:
+  workflow_dispatch:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: rag
+          POSTGRES_PASSWORD: rag
+          POSTGRES_DB: rag
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U rag -d rag"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql://rag:rag@localhost:5433/rag
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - run: codebase-rag eval evals/requests_v2.32.3.yaml --out eval-report.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: eval-report.md

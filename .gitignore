@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Local configuration and secrets
+.env
+
+# Runtime data: cloned repositories and the embedding model cache
+data/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
